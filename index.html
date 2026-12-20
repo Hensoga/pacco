@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Pacco: examen de manejo de California e inglés</title>
+<meta name="claude:search" content="Aplicación en español para estudiar el examen teórico de licencia de conducir de California (DMV) y practicar inglés hablado. Un avatar 3D amarillo tipo Pac-Man flota, gira al arrastrarlo, parpadea, hace gestos y mueve la boca al hablar; da lecciones por tema, preguntas con explicación, un entrenamiento que repite lo que fallas y simulacros de 36 o 46 preguntas. Diseño oscuro para el teléfono.">
+<style>
+:root{--bg:#0f1226;--card:#1b1f3b;--card2:#252a52;--tx:#f3f4ff;--mut:#a9aed6;--y:#ffd21f;--ok:#2ecc71;--bad:#ff5c6c;--ac:#6c8cff}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#app{max-width:520px;margin:0 auto;padding:max(10px,env(safe-area-inset-top)) 14px max(24px,env(safe-area-inset-bottom))}
+.top{display:flex;justify-content:space-between;gap:8px;margin-bottom:2px}
+.top button{border:0;border-radius:12px;background:var(--card);color:var(--tx);padding:8px 12px;font-size:13px}
+.stage{display:flex;flex-direction:column;align-items:center}
+#av{width:100%;height:250px;touch-action:none;cursor:grab;position:relative}#av canvas{display:block;width:100%;height:100%}
+#bob{animation:bob 2.6s ease-in-out infinite;transform-origin:100px 100px}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+#shadow{animation:sh 2.6s ease-in-out infinite;transform-origin:100px 190px}
+@keyframes sh{0%,100%{transform:scaleX(1);opacity:.35}50%{transform:scaleX(.8);opacity:.2}}
+.happy #pac{animation:hop .6s ease}
+.sad #pac{animation:shake .5s ease}
+@keyframes hop{0%,100%{transform:translateY(0)}40%{transform:translateY(-26px) rotate(-8deg)}}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
+#bubble{background:var(--card);border-radius:18px;padding:11px 14px;margin:2px 0 12px;font-size:14.5px;line-height:1.4;position:relative;min-height:46px}
+#bubble::before{content:"";position:absolute;top:-8px;left:50%;margin-left:-8px;border:8px solid transparent;border-top:0;border-bottom-color:var(--card)}
+.btn{display:block;width:100%;padding:14px;border-radius:14px;border:0;background:var(--ac);color:#fff;font-size:16px;font-weight:600;margin:8px 0;text-align:left}
+.btn small{display:block;font-weight:400;opacity:.85;font-size:13px;margin-top:2px}
+.btn.alt{background:var(--card2)}
+.btn.y{background:var(--y);color:#222}
+.btn.sm{display:inline-block;width:auto;padding:9px 12px;font-size:14px;margin:4px 6px 4px 0}
+.btn[disabled]{opacity:.45}
+.opt{display:block;width:100%;text-align:left;padding:13px 14px;border-radius:14px;border:2px solid transparent;background:var(--card);color:var(--tx);font-size:16px;line-height:1.35;margin:8px 0}
+.opt.good{border-color:var(--ok);background:#173a2a}
+.opt.wrong{border-color:var(--bad);background:#40202a}
+.q{font-size:19px;font-weight:600;line-height:1.35;margin:8px 0}
+.bar{height:7px;background:var(--card2);border-radius:4px;overflow:hidden;margin:6px 0 10px}
+.bar>i{display:block;height:100%;background:var(--y);width:0}
+.bar.g>i{background:var(--ok)}
+.meta{display:flex;justify-content:space-between;color:var(--mut);font-size:13px}
+.exp{background:var(--card2);border-radius:14px;padding:12px;margin:10px 0;font-size:15px;line-height:1.45}
+.note{color:var(--mut);font-size:12.5px;line-height:1.45;margin-top:14px}
+h2{font-size:19px;margin:8px 0 4px}
+.row{display:flex;flex-wrap:wrap}
+.big{font-size:44px;font-weight:800;text-align:center;margin:6px 0}
+.card{background:var(--card);border-radius:16px;padding:16px;font-size:18px;line-height:1.5;margin:10px 0;min-height:120px}
+.tp{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:14px;padding:12px;margin:8px 0}
+.tp .ic{font-size:26px}.tp .tx{flex:1}.tp b{display:block;font-size:16px}.tp span{font-size:12.5px;color:var(--mut)}
+.tp .bar{margin:5px 0 0}
+.tp button{border:0;border-radius:12px;padding:9px 11px;background:var(--y);color:#222;font-weight:700;font-size:13px}
+.wr{background:var(--card);border-radius:14px;padding:11px 12px;margin:8px 0;font-size:14.5px;line-height:1.4}
+.wr b{display:block;margin-bottom:3px}
+.chip{border:0;border-radius:12px;padding:8px 11px;margin:3px;font-size:16px;font-weight:600;color:#fff}
+.chip.ok{background:#1f7a4a}.chip.bad{background:#b03a48}
+</style>
+
+<div id="app">
+  <div class="top"><button id="hm">🏠 Inicio</button><button id="snd">🔊 Voz: sí</button></div>
+  <div class="stage" id="stage">
+    <div id="av" aria-label="Pacco, tu tutor"></div>
+  </div>
+  <div id="bubble">Toca “Empezar” y comenzamos 👋</div>
+  <div id="view"></div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="avatar.js"></script>
+<script src="english.js"></script>
+<script>
+"use strict";
+/* ================= Voz (español) ================= */
+const synth=window.speechSynthesis;let voices=[],voiceOn=true;
+function loadVoices(){try{voices=synth.getVoices()||[]}catch(e){}}
+if(synth){loadVoices();synth.onvoiceschanged=loadVoices}
+function pickVoice(lang){
+  const p=(lang||"es").slice(0,2).toLowerCase();
+  const l=voices.filter(v=>v.lang&&v.lang.toLowerCase().startsWith(p));
+  return l.find(v=>new RegExp(p+"[-_](us|mx)","i").test(v.lang))||l[0]||null;
+}
+const fix=t=>t.replace(/(\d+)\s*mph/g,"$1 millas por hora").replace(/\bDMV\b/g,"de-eme-uve").replace(/%/g," por ciento");
+let sayId=0;
+function say(text,rate,lang){
+  return new Promise(res=>{
+    if(!synth||!voiceOn){res();return}
+    try{synth.cancel()}catch(e){}
+    const id=++sayId,u=new SpeechSynthesisUtterance(lang&&lang.startsWith("en")?text:fix(text));
+    u.lang=lang||"es-US";u.rate=rate||1;u.pitch=1.12;
+    const v=pickVoice(u.lang);if(v){u.voice=v;u.lang=v.lang}
+    let done=false;const end=()=>{if(done)return;done=true;if(id===sayId)talking=false;res()};
+    u.onstart=()=>{talking=true};u.onboundary=()=>{pulse=1};u.onend=end;u.onerror=end;
+    talking=true;
+    try{synth.speak(u)}catch(e){end()}
+    setTimeout(end,Math.max(4000,text.length*120/(rate||1)));
+  });
+}
+function stopSay(){sayId++;talking=false;try{synth&&synth.cancel()}catch(e){}}
+function bubble(t){document.getElementById("bubble").textContent=t}
+function talk(t,rate,lang){bubble(t);return say(t,rate,lang)}
+
+/* ================= Contenido ================= */
+const T=[
+{n:"Señales y semáforos",i:"🚦",L:[
+ "Un letrero rojo con forma de octágono significa ALTO. Detente por completo antes de la línea de alto. Si no hay línea, antes del cruce peatonal; y si tampoco hay, antes de la esquina.",
+ "Un triángulo rojo y blanco que apunta hacia abajo significa CEDE EL PASO: reduce la velocidad y da prioridad a los demás.",
+ "Los colores y formas avisan. Amarillo en forma de rombo: advertencia. Pentágono amarillo-verde: zona escolar. Círculo amarillo: cruce de tren más adelante. Naranja: construcción. Rectángulo blanco: reglas que debes cumplir.",
+ "Luz amarilla fija: el semáforo va a cambiar a rojo. Detente si puedes hacerlo con seguridad. Rojo intermitente: alto total, como un letrero de alto. Amarillo intermitente: reduce y avanza con precaución.",
+ "Vuelta a la derecha en rojo: primero haz alto total, cede el paso y gira solo si es seguro, a menos que un letrero lo prohíba. Vuelta a la izquierda en rojo: solo desde una calle de un solo sentido hacia otra de un solo sentido, después de parar.",
+ "Señales con la mano: brazo izquierdo extendido hacia afuera, vuelta a la izquierda. Brazo doblado hacia arriba, vuelta a la derecha. Brazo hacia abajo, reducir o parar."]},
+{n:"Líneas, aceras y estacionamiento",i:"🅿️",L:[
+ "Colores de la acera. Rojo: prohibido detenerse, esperar o estacionarse. Blanco: solo subir o bajar pasajeros, o dejar correo. Verde: tiempo limitado. Azul: personas con discapacidad con placa o letrero. Amarillo: carga y descarga.",
+ "Nunca te estaciones a menos de 15 pies de un hidrante. Al estacionar en paralelo, queda a no más de 18 pulgadas de la acera.",
+ "Estacionando en una pendiente. Cuesta abajo con acera: llantas hacia la acera. Cuesta arriba con acera: llantas hacia la calle, y deja que el carro retroceda hasta tocar la acera. Sin acera: llantas hacia el borde de la carretera.",
+ "Dos líneas amarillas continuas en el centro: no se puede rebasar. Una línea amarilla discontinua de tu lado: puedes rebasar solo si es seguro.",
+ "El carril central de vuelta a la izquierda se usa solo para girar, y puedes avanzar en él un máximo de 200 pies.",
+ "Carril para bicicletas: solo puedes entrar para girar a la derecha, a menos de 200 pies de la esquina. El carril con un rombo blanco es de alta ocupación, para vehículos con varias personas."]},
+{n:"Preferencia de paso y giros",i:"↪️",L:[
+ "En un alto de cuatro vías pasa primero quien llegó primero. Si llegan al mismo tiempo, cede el paso al vehículo que está a tu derecha.",
+ "Los peatones tienen preferencia en cruces marcados y en las esquinas aunque no estén marcados. Siempre cede a una persona ciega con bastón blanco o perro guía.",
+ "Al girar a la izquierda, cede el paso al tráfico que viene de frente. En una glorieta cede a los vehículos que ya están dentro y a los peatones.",
+ "Al rebasar a un ciclista, deja al menos 3 pies de distancia. Rebasa por la izquierda; por la derecha solo si el vehículo de adelante va a girar a la izquierda y hay espacio. Nunca rebases a un vehículo detenido en un cruce peatonal.",
+ "Para incorporarte a una autopista, iguala la velocidad del tráfico, pon la direccional y busca un espacio. Antes de cambiar de carril: direccional, espejos y mira sobre el hombro el punto ciego.",
+ "Pon la direccional al menos 100 pies antes de girar."]},
+{n:"Velocidad y distancia",i:"⏱️",L:[
+ "En zonas residenciales y comerciales el límite es 25 mph. Cerca de escuelas, cuando hay niños presentes, también 25 mph. En callejones y cruces sin visibilidad, 15 mph.",
+ "En autopista el máximo es 65 mph, o 70 mph donde un letrero lo indique. Maneja siempre a una velocidad segura para las condiciones, aunque el límite sea mayor.",
+ "Regla de los tres segundos: cuando el vehículo de adelante pasa un punto fijo, cuenta tres segundos. Si llegas antes, estás muy cerca. Con lluvia, niebla o de noche, deja más distancia.",
+ "Enciende las luces desde 30 minutos después de la puesta del sol hasta 30 minutos antes del amanecer, cuando no veas a 1,000 pies, y cuando necesites limpiaparabrisas por el clima.",
+ "En niebla densa usa luces bajas: las altas reflejan la niebla y te encandilan."]},
+{n:"Alcohol, drogas y celular",i:"🍺",L:[
+ "Límite de alcohol en la sangre: 0.08 % para mayores de 21 años, 0.04 % para conductores comerciales y apenas 0.01 % para menores de 21 (tolerancia cero).",
+ "Al manejar en California aceptas hacerte las pruebas de alcohol si un oficial te las pide. Es el consentimiento implícito; si te niegas, pierdes la licencia.",
+ "Está prohibido llevar un envase abierto de alcohol en el área de pasajeros.",
+ "También puedes ser arrestado por conducir bajo los efectos de medicinas con receta, medicinas sin receta o drogas, si afectan tu manejo.",
+ "No puedes sostener el teléfono en la mano al manejar. Con manos libres solo si tienes 18 años o más. Los menores de 18 no pueden usar el teléfono, ni siquiera con manos libres."]},
+{n:"Emergencias y clima",i:"⛈️",L:[
+ "Si viene una ambulancia, patrulla o bombero con sirena y luces: oríllate a la derecha y detente hasta que pase, sin parar dentro de una intersección.",
+ "Si hay un vehículo de emergencia o una grúa detenida con luces en la autopista, cámbiate de carril si es seguro, o reduce la velocidad.",
+ "Bus escolar con luces amarillas intermitentes: prepárate para parar. Con luces rojas intermitentes: detente en los dos sentidos, salvo en una vía dividida, hasta que se apaguen.",
+ "En un cruce de tren con luces intermitentes, detente entre 15 y 50 pies del riel más cercano. Nunca te detengas sobre las vías.",
+ "Hidroplaneo: suelta el acelerador poco a poco y no frenes de golpe. Puede pasar con solo 35 mph sobre pavimento mojado.",
+ "Si se te revienta una llanta: sostén firme el volante, suelta el acelerador y frena suavemente. Si se atora el acelerador: pon el cambio en neutral y frena.",
+ "Si un policía te hace señal de parar, oríllate a la derecha, quédate dentro y mantén las manos visibles.",
+ "Si tienes un accidente con heridos, muertos o daños de más de 1,000 dólares, debes reportarlo al DMV en un máximo de 10 días."]},
+{n:"Licencia, permiso y leyes",i:"🪪",L:[
+ "Puedes pedir el permiso de aprendizaje desde los 15 años y medio. Si eres menor de 18, necesitas el curso de educación vial.",
+ "Los menores deben tener el permiso al menos 6 meses antes del examen de manejo y practicar 50 horas con un adulto, 10 de ellas de noche.",
+ "Licencia provisional, primeros 12 meses: no puedes manejar entre las 11 de la noche y las 5 de la mañana, ni llevar pasajeros menores de 20 años sin un conductor con licencia de 25 años o más, salvo excepciones.",
+ "Cinturón: todos los ocupantes deben usarlo. Menores de 8 años: atrás, en silla o asiento elevado, salvo que midan 4 pies 9 pulgadas o más. Menores de 2 años: de espaldas, salvo que pesen 40 libras o midan 40 pulgadas.",
+ "Examen de conocimientos: 46 preguntas si eres menor de 18 (apruebas con 38) y 36 si tienes 18 o más (apruebas con 30). Es un 83 %. Tienes tres intentos; los menores esperan 7 días para repetirlo, sin contar el día en que fallaron."]}
+];
+const B=[
+/* T0 */
+{t:0,q:"¿Qué significa un letrero rojo en forma de octágono?",o:["Alto: detenerte por completo","Ceder el paso","Reducir la velocidad","Prohibido entrar"],a:0,e:"El octágono rojo es ALTO. Te detienes antes de la línea de alto, el cruce peatonal o la esquina."},
+{t:0,q:"Un letrero rojo en forma de triángulo hacia abajo significa:",o:["Alto","Ceder el paso: reducir y dar prioridad","No entrar","Tren más adelante"],a:1,e:"Es el letrero de ceder el paso."},
+{t:0,q:"¿Qué forma tiene el letrero de zona escolar o cruce escolar?",o:["Octágono","Pentágono (cinco lados)","Triángulo","Círculo"],a:1,e:"Es un pentágono de color amarillo-verde fluorescente."},
+{t:0,q:"Un letrero amarillo redondo advierte de:",o:["Zona escolar","Un cruce de ferrocarril más adelante","Ceda el paso","Vía cerrada"],a:1,e:"El círculo amarillo con una X avisa que viene un cruce de tren."},
+{t:0,q:"Un letrero de color naranja indica generalmente:",o:["Zona escolar","Construcción o trabajos en la vía","Servicios para el conductor","Área recreativa"],a:1,e:"Naranja significa construcción y mantenimiento de la vía: reduce y maneja con cuidado."},
+{t:0,q:"Una luz amarilla fija en el semáforo significa:",o:["Acelerar para pasar","Que va a cambiar a rojo: detente si puedes hacerlo con seguridad","Que debes ceder el paso","Que ya puedes girar"],a:1,e:"El amarillo es un aviso de que viene el rojo."},
+{t:0,q:"Un semáforo con luz roja intermitente significa:",o:["Reducir la velocidad","Parar y avanzar cuando sea seguro, como en un letrero de alto","Pasar sin parar si no viene nadie","Que el semáforo está dañado, así que pasas"],a:1,e:"Rojo intermitente es alto total, igual que un letrero de alto."},
+{t:0,q:"Un semáforo con luz amarilla intermitente significa:",o:["Parar por completo","Reducir y avanzar con precaución","Acelerar","Ceder el paso a todos"],a:1,e:"Amarillo intermitente: baja la velocidad y sigue con cuidado."},
+{t:0,q:"¿Cuándo puedes girar a la derecha con luz roja?",o:["Nunca","Después de hacer alto total y ceder el paso, si no hay letrero que lo prohíba","Sin detenerte, si no viene nadie","Solo de noche"],a:1,e:"Primero alto total, cedes a peatones y vehículos, y giras solo si es seguro y no hay letrero que lo prohíba."},
+{t:0,q:"Un conductor saca el brazo izquierdo doblado hacia arriba. ¿Qué va a hacer?",o:["Girar a la izquierda","Girar a la derecha","Frenar o parar","Rebasar"],a:1,e:"Brazo extendido: izquierda. Doblado hacia arriba: derecha. Hacia abajo: frenar o parar."},
+/* T1 */
+{t:1,q:"¿Qué significa un borde de acera pintado de rojo?",o:["Solo subir o bajar pasajeros","Prohibido detenerse, esperar o estacionarse","Estacionamiento por poco tiempo","Solo para personas con discapacidad"],a:1,e:"Rojo: no puedes detenerte, esperar ni estacionarte."},
+{t:1,q:"¿Qué significa un borde de acera blanco?",o:["Detenerte solo para subir o bajar pasajeros o dejar correo","Estacionamiento gratis todo el día","Prohibido detenerse","Solo buses"],a:0,e:"Blanco: parada corta para pasajeros o correo."},
+{t:1,q:"¿Qué significa un borde de acera verde?",o:["Estacionamiento ilimitado","Estacionamiento por tiempo limitado","Solo carga","Solo vehículos de emergencia"],a:1,e:"Verde: tiempo limitado. El límite está en un letrero o pintado en la acera."},
+{t:1,q:"Un borde de acera azul es para:",o:["Carga y descarga","Personas con discapacidad que muestran placa o letrero","Taxis","Estacionamiento gratis"],a:1,e:"Azul: solo personas con discapacidad con placa o letrero especial."},
+{t:1,q:"¿Qué tan cerca de un hidrante puedes estacionarte?",o:["5 pies","10 pies","No más cerca de 15 pies","20 pies"],a:2,e:"Debes quedar al menos a 15 pies del hidrante."},
+{t:1,q:"Estacionas cuesta abajo junto a una acera. ¿Hacia dónde giras las llantas delanteras?",o:["Hacia la acera","Alejándolas de la acera","Rectas","Da igual"],a:0,e:"Cuesta abajo: hacia la acera, para que la acera detenga el carro si se mueve."},
+{t:1,q:"Estacionas cuesta arriba junto a una acera. ¿Hacia dónde giras las llantas delanteras?",o:["Hacia la acera","Hacia la calle, alejándolas de la acera","Rectas","Da igual"],a:1,e:"Cuesta arriba con acera: llantas hacia la calle y deja que el carro retroceda suavemente hasta tocar la acera."},
+{t:1,q:"Dos líneas amarillas continuas en el centro de la vía significan:",o:["Puedes rebasar si es seguro","No se puede rebasar","Puedes rebasar por la derecha","La vía es de un solo sentido"],a:1,e:"Separan sentidos opuestos y no puedes cruzarlas para rebasar."},
+{t:1,q:"Una línea amarilla discontinua de tu lado de la línea central significa:",o:["No puedes rebasar nunca","Puedes rebasar solo cuando sea seguro","Debes parar","Es carril exclusivo de bus"],a:1,e:"Con línea discontinua de tu lado puedes rebasar si hay espacio y es seguro."},
+{t:1,q:"¿Hasta qué distancia puedes avanzar por el carril central de vuelta a la izquierda?",o:["Un máximo de 200 pies","Lo que quieras","Una milla","Puedes rebasar por él"],a:0,e:"Solo para girar y un máximo de 200 pies; no se rebasa."},
+{t:1,q:"¿Cuándo puedes manejar en un carril para bicicletas?",o:["Nunca","Cuando hay mucho tráfico","A menos de 200 pies de una esquina, para girar a la derecha","Para rebasar tráfico lento"],a:2,e:"Solo para girar a la derecha, a menos de 200 pies de la esquina."},
+{t:1,q:"Al estacionar en paralelo, ¿a qué distancia máxima debes quedar de la acera?",o:["18 pulgadas","3 pies","5 pies","No importa"],a:0,e:"A no más de 18 pulgadas de la acera."},
+/* T2 */
+{t:2,q:"Llegas a un alto de cuatro vías al mismo tiempo que un carro a tu derecha. ¿Quién pasa primero?",o:["Tú","El carro de tu derecha","El vehículo más grande","El más rápido"],a:1,e:"Primero pasa quien llegó primero. Si llegan a la vez, cedes al vehículo de tu derecha."},
+{t:2,q:"¿Cuándo debes ceder el paso a un peatón?",o:["Solo en cruces marcados","En cruces marcados y en las esquinas aunque no estén marcados","Solo cuando hay semáforo","Nunca si vas con la luz verde"],a:1,e:"Los peatones tienen preferencia en cruces marcados y en esquinas sin marcar."},
+{t:2,q:"Un peatón ciego cruza con bastón blanco o perro guía. Debes:",o:["Tocar la bocina para avisarle","Ceder el paso y esperar","Pasar rápido","Rebasarlo por detrás"],a:1,e:"Siempre cede el paso a una persona ciega; no uses la bocina."},
+{t:2,q:"Al girar a la izquierda en una intersección debes ceder el paso a:",o:["Nadie","Los vehículos que vienen de frente y los peatones","Solo a los peatones","Solo a los que vienen detrás"],a:1,e:"Cede al tráfico que viene de frente y a los peatones."},
+{t:2,q:"En una glorieta (rotonda) debes ceder el paso a:",o:["Los vehículos que ya están dentro y a los peatones","Solo a los que entran por la derecha","Nadie","Solo a camiones"],a:0,e:"Reduce, cede a peatones y a quienes ya circulan, y entra cuando haya espacio."},
+{t:2,q:"Al rebasar a un ciclista debes dejar una distancia mínima de:",o:["1 pie","2 pies","3 pies","6 pies"],a:2,e:"La ley exige al menos 3 pies de separación."},
+{t:2,q:"¿Cuándo puedes rebasar por la derecha?",o:["Siempre","Cuando el vehículo de adelante va a girar a la izquierda y hay espacio seguro","Cuando tienes prisa","Nunca"],a:1,e:"Solo si es seguro, por ejemplo si el de adelante gira a la izquierda y hay espacio."},
+{t:2,q:"Al incorporarte a una autopista debes:",o:["Entrar despacio y parar si hace falta","Igualar la velocidad del tráfico y buscar un espacio","Frenar en el carril de aceleración","Acelerar sin mirar"],a:1,e:"Iguala la velocidad, pon la direccional y entra en un espacio seguro."},
+{t:2,q:"Antes de cambiar de carril debes:",o:["Solo poner la direccional","Poner la direccional, revisar espejos y mirar sobre el hombro el punto ciego","Tocar la bocina","Acelerar primero"],a:1,e:"Los espejos no muestran el punto ciego: siempre voltea la cabeza."},
+{t:2,q:"¿Con cuánta anticipación debes poner la direccional antes de girar?",o:["25 pies","50 pies","Al menos 100 pies","200 pies"],a:2,e:"Al menos 100 pies antes."},
+/* T3 */
+{t:3,q:"¿Cuál es el límite de velocidad en zona residencial o comercial si no hay otro letrero?",o:["15 mph","25 mph","35 mph","45 mph"],a:1,e:"25 mph, salvo que un letrero indique otra cosa."},
+{t:3,q:"¿Cuál es el límite cerca de una escuela cuando hay niños presentes, si no hay otro letrero?",o:["15 mph","25 mph","35 mph","45 mph"],a:1,e:"25 mph cuando hay niños presentes cerca de la escuela."},
+{t:3,q:"¿Cuál es el límite en un callejón?",o:["10 mph","15 mph","25 mph","35 mph"],a:1,e:"En callejones el límite es 15 mph."},
+{t:3,q:"¿Cuál es la velocidad máxima en una autopista, salvo que un letrero indique otra?",o:["55 mph","65 mph","75 mph","85 mph"],a:1,e:"65 mph, o 70 mph donde un letrero lo permita."},
+{t:3,q:"La regla de los tres segundos sirve para:",o:["Calcular una distancia segura al seguir a otro vehículo","Medir el tiempo del semáforo amarillo","Saber cuándo rebasar","Calcular la velocidad"],a:0,e:"Cuenta tres segundos tras el vehículo de adelante; con mal clima, deja más tiempo."},
+{t:3,q:"¿Cuándo debes encender las luces del vehículo?",o:["Solo cuando esté totalmente oscuro","Desde 30 minutos después de la puesta del sol hasta 30 minutos antes del amanecer, y cuando no veas a 1,000 pies","Solo en autopistas de noche","Solo si otros las tienen encendidas"],a:1,e:"También cuando hay lluvia, niebla o nieve y necesitas limpiaparabrisas."},
+{t:3,q:"En niebla densa debes usar:",o:["Luces altas","Luces bajas","Ninguna luz","Solo luces de estacionamiento"],a:1,e:"Las luces altas reflejan la niebla y te encandilan."},
+{t:3,q:"Si el límite dice 65 mph pero hay lluvia fuerte, debes:",o:["Ir exactamente a 65 mph","Reducir a una velocidad segura para esas condiciones","Acelerar para salir pronto de la lluvia","Frenar bruscamente"],a:1,e:"El límite es un máximo: maneja a la velocidad segura según el clima y el tráfico."},
+/* T4 */
+{t:4,q:"¿Cuál es el límite legal de alcohol en la sangre para mayores de 21 años?",o:["0.04 %","0.08 %","0.10 %","0.15 %"],a:1,e:"0.08 %. Comerciales 0.04 %, menores de 21: 0.01 %."},
+{t:4,q:"Un conductor menor de 21 años tiene 0.01 % de alcohol en la sangre. Esto:",o:["Es legal","Puede causar la suspensión de su licencia","Solo da una advertencia","Es legal si maneja de día"],a:1,e:"Para menores de 21 hay tolerancia cero: 0.01 % o más puede suspender la licencia."},
+{t:4,q:"Al manejar en California, si un oficial te pide una prueba de alcohol, el consentimiento implícito significa que:",o:["Puedes negarte sin consecuencias","Ya aceptaste hacerte la prueba; negarte puede suspender tu licencia","Solo te la hacen si causas un accidente","Solo aplica a menores"],a:1,e:"Al tener licencia aceptas las pruebas; si te niegas, hay sanciones."},
+{t:4,q:"Llevar un envase abierto de alcohol en el área de pasajeros del vehículo:",o:["Es legal si no lo bebes","Está prohibido","Es legal en el asiento trasero","Es legal en la cajuela solo"],a:1,e:"Está prohibido en el área de pasajeros, aunque nadie lo esté bebiendo."},
+{t:4,q:"Si tomas una medicina con receta que da sueño y manejas:",o:["Es legal siempre","Puedes ser arrestado por conducir bajo su efecto si afecta tu manejo","Solo es ilegal con alcohol","Solo es ilegal de noche"],a:1,e:"Cualquier sustancia que afecte tu manejo cuenta, incluidas medicinas."},
+{t:4,q:"Usar el teléfono en la mano al manejar es:",o:["Legal en el semáforo en rojo","Ilegal; con manos libres solo para mayores de 18 años","Legal con el altavoz sosteniéndolo","Siempre legal"],a:1,e:"No se puede sostener el teléfono. Los menores de 18 no pueden usarlo ni con manos libres."},
+/* T5 */
+{t:5,q:"Un vehículo de emergencia con sirena y luces viene detrás de ti. Debes:",o:["Acelerar para quitarte","Detenerte donde estás, aunque sea en una intersección","Orillarte a la derecha y parar hasta que pase","Orillarte a la izquierda"],a:2,e:"Oríllate a la derecha, paralelo a la acera, y no pares dentro de una intersección."},
+{t:5,q:"Hay una grúa o vehículo de emergencia detenido con luces en la autopista. Debes:",o:["Tocar la bocina","Cambiarte de carril si es seguro, o reducir la velocidad","Parar detrás","Mantener la velocidad"],a:1,e:"Es la ley de mover sobre: deja un carril libre o baja la velocidad."},
+{t:5,q:"Un bus escolar tiene luces rojas intermitentes en una calle de dos carriles. Debes:",o:["Reducir y rebasar","Detenerte, en ambos sentidos, hasta que se apaguen","Rebasar por la izquierda","Tocar la bocina"],a:1,e:"Paras si vienes de frente o por detrás (salvo vía dividida), hasta que las luces se apaguen."},
+{t:5,q:"Un bus escolar enciende luces amarillas intermitentes. Significa que:",o:["Va a parar: prepárate para detenerte","Puedes rebasarlo","Está dañado","Va a girar"],a:0,e:"Las luces amarillas avisan que viene la parada; luego se encienden las rojas."},
+{t:5,q:"En un cruce de ferrocarril con luces intermitentes, debes detenerte a entre:",o:["5 y 10 pies del riel","15 y 50 pies del riel más cercano","20 y 60 pies","25 y 75 pies"],a:1,e:"Entre 15 y 50 pies del riel más cercano. Nunca pares sobre las vías."},
+{t:5,q:"Para evitar el hidroplaneo en pavimento mojado debes:",o:["Frenar fuerte","Reducir la velocidad y evitar frenar de golpe","Acelerar","Girar bruscamente"],a:1,e:"Suelta el acelerador poco a poco y no frenes de golpe."},
+{t:5,q:"Se te revienta una llanta mientras manejas. Debes:",o:["Frenar a fondo","Sostener firme el volante, soltar el acelerador y frenar suavemente","Girar bruscamente","Acelerar"],a:1,e:"Mantén el control: sostén el volante, suelta el acelerador y frena con suavidad."},
+{t:5,q:"Se te atora el acelerador. Lo primero que debes hacer es:",o:["Apagar el motor a toda velocidad","Poner el cambio en neutral y frenar","Girar el volante a la izquierda","Tocar la bocina"],a:1,e:"Cambio a neutral, frena y oríllate."},
+{t:5,q:"Un policía te hace señal de parar. Debes:",o:["Seguir hasta llegar a casa","Orillarte a la derecha, quedarte dentro y mantener las manos visibles","Bajarte y caminar hacia él","Orillarte a la izquierda"],a:1,e:"Oríllate de forma segura, quédate dentro y mantén las manos visibles."},
+{t:5,q:"Tuviste un accidente con heridos o daños de más de 1,000 dólares. Debes reportarlo al DMV en un máximo de:",o:["24 horas","10 días","30 días","6 meses"],a:1,e:"Tienes 10 días para reportarlo al DMV."},
+/* T6 */
+{t:6,q:"¿Cuál es la edad mínima para pedir el permiso de aprendizaje en California?",o:["14 años","15 años y medio","16 años","17 años"],a:1,e:"15 años y medio, con curso de educación vial si eres menor de 18."},
+{t:6,q:"¿Cuántas horas de práctica supervisada debe registrar un menor antes del examen de manejo?",o:["25","50, incluidas 10 de noche","75","100"],a:1,e:"50 horas, de las cuales 10 son nocturnas."},
+{t:6,q:"Durante los primeros 12 meses, un conductor menor con licencia provisional no puede manejar entre:",o:["Las 9 de la noche y las 5 de la mañana","Las 10 de la noche y las 5 de la mañana","Las 11 de la noche y las 5 de la mañana","La medianoche y las 6 de la mañana"],a:2,e:"Entre las 11 de la noche y las 5 de la mañana, salvo excepciones."},
+{t:6,q:"¿Quién debe usar cinturón de seguridad en California?",o:["Solo el conductor","Conductor y pasajeros de adelante","Todos los ocupantes del vehículo","Solo en autopista"],a:2,e:"Todos los ocupantes deben usarlo."},
+{t:6,q:"Los niños menores de 8 años deben viajar:",o:["Adelante con cinturón","Atrás, en silla o asiento elevado","Sobre las piernas de un adulto","Donde sea, con cinturón"],a:1,e:"Atrás, en silla o asiento elevado, salvo que midan 4 pies 9 pulgadas o más."},
+{t:6,q:"Los menores de edad deben tener el permiso de aprendizaje al menos ___ antes del examen de manejo.",o:["1 mes","3 meses","6 meses","1 año"],a:2,e:"Seis meses con el permiso antes del examen de manejo."},
+{t:6,q:"¿Cuántos intentos tienes para aprobar el examen de conocimientos antes de volver a solicitarlo?",o:["1","2","3","5"],a:2,e:"Tres intentos; después debes presentar una nueva solicitud."}
+];
+
+/* ================= Estado ================= */
+const view=document.getElementById("view");
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+let box={};/* id -> 0..3 (0 = fallada) */
+try{const s=JSON.parse(localStorage.getItem("pacco2")||"null");if(s&&s.box)box=s.box}catch(e){}
+const save=()=>{try{localStorage.setItem("pacco2",JSON.stringify({box}))}catch(e){}};
+const ids=B.map((_,i)=>i);
+const ofT=t=>ids.filter(i=>B[i].t===t);
+const mastered=l=>l.filter(i=>(box[i]||0)>=2).length;
+const missed=()=>ids.filter(i=>box[i]===0);
+function grade(id,ok){box[id]=ok?Math.min((box[id]||0)+1,3):0;if(ok&&box[id]===undefined)box[id]=1;save()}
+
+/* ================= Inicio ================= */
+let started=false;
+function home(){
+  stopSay();
+  const m=mastered(ids),pct=Math.round(m/ids.length*100),fl=missed().length;
+  view.innerHTML=started?`
+  <div class="meta"><span>Dominadas: ${m} de ${ids.length}</span><span>${pct} %</span></div>
+  <div class="bar g"><i style="width:${pct}%"></i></div>
+  <button class="btn y" id="b1">📖 Aprender por temas<small>Lección con Pacco y luego práctica. Empieza aquí.</small></button>
+  <button class="btn" id="b2">🧠 Entrenamiento inteligente<small>Repite más lo que fallas y menos lo que ya sabes.</small></button>
+  <button class="btn" id="b3">📝 Simulacro del examen<small>Igual que el real: sin ayuda hasta el final.</small></button>
+  <button class="btn alt" id="b4" ${fl?"":"disabled"}>🔁 Repasar falladas (${fl})</button>
+  <button class="btn" id="b5" style="background:#e8590c">🇺🇸 Clases de inglés con Pacco<small>Pronunciación y conversación con voz.</small></button>
+  <p class="note">Cómo estudiar: 1) lee la lección de cada tema, 2) contesta su práctica, 3) usa el entrenamiento inteligente a diario unos minutos, 4) haz simulacros cuando domines casi todo. Una pregunta cuenta como dominada cuando la aciertas dos veces seguidas.</p>
+  <p class="note">Las preguntas son material de práctica basado en el manual del conductor de California, no son las oficiales. Lee también el manual en español en dmv.ca.gov. <a href="#" id="rs" style="color:var(--mut)">Borrar mi progreso</a></p>`
+  :`<button class="btn y" id="go">▶ Empezar</button><p class="note">Pacco habla con la voz de tu teléfono. Sube el volumen y quita el modo silencio.</p>`;
+  if(!started){document.getElementById("go").onclick=()=>{started=true;talk("¡Hola! Soy Pacco. Te voy a preparar para el examen teórico de manejo de California, todo en español. Empieza por aprender los temas, uno por uno.");home()};return}
+  document.getElementById("b1").onclick=topics;
+  document.getElementById("b2").onclick=smart;
+  document.getElementById("b3").onclick=examMenu;
+  document.getElementById("b5").onclick=()=>englishHome();
+  document.getElementById("b4").onclick=()=>{if(fl)runQuiz(shuffle(missed()),{title:"Repaso de falladas"})};
+  document.getElementById("rs").onclick=e=>{e.preventDefault();const a=e.target;
+    if(a.dataset.arm!=="1"){a.dataset.arm="1";a.textContent="Toca otra vez para confirmar el borrado";return}
+    box={};save();home()};
+}
+document.getElementById("hm").onclick=()=>{started?home():home()};
+document.getElementById("snd").onclick=e=>{voiceOn=!voiceOn;e.target.textContent=voiceOn?"🔊 Voz: sí":"🔇 Voz: no";if(!voiceOn)stopSay()};
+
+/* ================= Temas y lecciones ================= */
+function topics(){
+  talk("Elige un tema. Primero lee la lección y luego practica.");
+  view.innerHTML="<h2>Temas del examen</h2>"+T.map((t,k)=>{const l=ofT(k),m=mastered(l);
+    return `<div class="tp"><div class="ic">${t.i}</div><div class="tx"><b>${esc(t.n)}</b><span>${m} de ${l.length} dominadas</span><div class="bar g"><i style="width:${m/l.length*100}%"></i></div></div><button data-k="${k}">Abrir</button></div>`}).join("");
+  view.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>lesson(+b.dataset.k,0));
+}
+function lesson(k,j){
+  const t=T[k],n=t.L.length;
+  view.innerHTML=`<div class="meta"><span>${t.i} ${esc(t.n)}</span><span>${j+1} de ${n}</span></div>
+  <div class="bar"><i style="width:${(j+1)/n*100}%"></i></div>
+  <div class="card">${esc(t.L[j])}</div>
+  <div class="row"><button class="btn sm alt" id="rp">🔊 Repetir</button><button class="btn sm alt" id="sl">🐢 Más lento</button></div>
+  <div class="row">${j>0?'<button class="btn sm alt" id="pv">◀ Anterior</button>':""}
+  ${j+1<n?'<button class="btn sm y" id="nx">Siguiente ▶</button>':'<button class="btn sm y" id="pr">🎯 Practicar este tema</button>'}</div>`;
+  talk(t.L[j],0.95);
+  document.getElementById("rp").onclick=()=>talk(t.L[j],0.95);
+  document.getElementById("sl").onclick=()=>talk(t.L[j],0.7);
+  if(j>0)document.getElementById("pv").onclick=()=>lesson(k,j-1);
+  if(j+1<n)document.getElementById("nx").onclick=()=>lesson(k,j+1);
+  else document.getElementById("pr").onclick=()=>runQuiz(shuffle(ofT(k)),{title:t.n,back:topics});
+}
+
+/* ================= Entrenamiento inteligente ================= */
+function smart(){
+  const w=i=>(box[i]===0?0:box[i]===undefined?1:box[i]===1?2:box[i]===2?3:4)+Math.random()*0.9;
+  const pool=ids.slice().sort((a,b)=>w(a)-w(b)).slice(0,10);
+  runQuiz(pool,{title:"Entrenamiento inteligente"});
+}
+
+/* ================= Simulacro ================= */
+function examMenu(){
+  talk("Elige tu simulacro. No te diré si aciertas hasta el final, como en el examen real.");
+  view.innerHTML=`<h2>Simulacro</h2>
+  <button class="btn" id="e36">36 preguntas<small>Para mayores de 18 años. Apruebas con 30 aciertos.</small></button>
+  <button class="btn" id="e46">46 preguntas<small>Para menores de 18 años. Apruebas con 38 aciertos.</small></button>
+  <p class="note">El examen real se aprueba con 83 %. Mi banco tiene ${B.length} preguntas de práctica; el examen real sale del manual completo, así que estudia también el manual.</p>`;
+  document.getElementById("e36").onclick=()=>runQuiz(shuffle(ids).slice(0,36),{title:"Simulacro de 36",exam:true,pass:30});
+  document.getElementById("e46").onclick=()=>runQuiz(shuffle(ids).slice(0,46),{title:"Simulacro de 46",exam:true,pass:38});
+}
+
+/* ================= Motor de preguntas ================= */
+let S=null;
+function runQuiz(list,opt){S={list,i:0,ok:0,wrong:[],opt:opt||{}};showQ()}
+function showQ(){
+  const id=S.list[S.i],d=B[id],ex=!!S.opt.exam;
+  const opts=shuffle(d.o.map((txt,k)=>({txt,k})));
+  view.innerHTML=`<div class="meta"><span>${esc(S.opt.title||"")} · ${S.i+1} de ${S.list.length}</span>${ex?"":`<span>✔ ${S.ok}</span>`}</div>
+  <div class="bar"><i style="width:${S.i/S.list.length*100}%"></i></div>
+  <div class="q">${esc(d.q)}</div>
+  <div class="row"><button class="btn sm alt" id="rp">🔊 Repetir</button><button class="btn sm alt" id="lo">🔊 Leer opciones</button><button class="btn sm alt" id="sl">🐢 Lento</button></div>
+  <div>${opts.map((x,n)=>`<button class="opt" data-n="${n}">${esc(x.txt)}</button>`).join("")}</div><div id="fb"></div>`;
+  const ask=r=>talk(d.q,r);
+  ask(0.95);
+  document.getElementById("rp").onclick=()=>ask(0.95);
+  document.getElementById("sl").onclick=()=>ask(0.7);
+  document.getElementById("lo").onclick=()=>talk(d.q+" "+opts.map((x,n)=>"Opción "+(n+1)+": "+x.txt+".").join(" "),0.95);
+  let locked=false;
+  view.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{
+    if(locked)return;locked=true;
+    const x=opts[+b.dataset.n],ok=x.k===d.a;
+    grade(id,ok);if(ok)S.ok++;else S.wrong.push(id);
+    if(ex){stopSay();S.i++;S.i<S.list.length?showQ():finish();return}
+    view.querySelectorAll(".opt").forEach(bb=>{if(opts[+bb.dataset.n].k===d.a)bb.classList.add("good")});
+    if(!ok)b.classList.add("wrong");
+    mood(ok?"happy":"sad");
+    const msg=(ok?"¡Correcto! ":"No era esa. La respuesta correcta es: "+d.o[d.a]+". ")+d.e;
+    document.getElementById("fb").innerHTML=`<div class="exp"><b>${ok?"✅ ¡Correcto!":"❌ Correcta: "+esc(d.o[d.a])}</b><br>${esc(d.e)}</div><button class="btn y" id="nx">${S.i+1<S.list.length?"Siguiente ➜":"Ver resultado"}</button>`;
+    talk(msg,1);
+    document.getElementById("nx").onclick=()=>{stopSay();S.i++;S.i<S.list.length?showQ():finish()};
+  });
+}
+function finish(){
+  const n=S.list.length,ex=!!S.opt.exam,pct=Math.round(S.ok/n*100);
+  let head,msg,good;
+  if(ex){good=S.ok>=S.opt.pass;head=`${good?"🏆":"💪"} ${S.ok} de ${n}`;
+    msg=good?`¡Aprobaste el simulacro! Acertaste ${S.ok} de ${n}. Necesitabas ${S.opt.pass}.`:`Acertaste ${S.ok} de ${n}, y necesitabas ${S.opt.pass}. Repasa las falladas y vuelve a intentarlo.`}
+  else{good=pct>=83;head=`${good?"🏆":"💪"} ${pct} %`;
+    msg=good?`¡Muy bien! Acertaste ${S.ok} de ${n}.`:`Acertaste ${S.ok} de ${n}. Sigue practicando; las falladas se repetirán más.`}
+  talk(msg,1);mood(good?"happy":"sad");
+  const wr=S.wrong.map(i=>`<div class="wr"><b>${esc(B[i].q)}</b>Correcta: ${esc(B[i].o[B[i].a])}<br><span style="color:var(--mut)">${esc(B[i].e)}</span></div>`).join("");
+  view.innerHTML=`<div class="big">${head}</div>
+  <p style="text-align:center;margin:0 0 8px">${esc(msg)}</p>
+  ${S.wrong.length?`<button class="btn y" id="r1">🔁 Practicar las ${S.wrong.length} falladas</button>`:""}
+  <button class="btn alt" id="r2">Volver al inicio</button>
+  ${S.wrong.length?`<h2>Para repasar</h2>${wr}`:""}`;
+  const w=S.wrong.slice();
+  if(S.wrong.length)document.getElementById("r1").onclick=()=>runQuiz(shuffle(w),{title:"Repaso de falladas"});
+  document.getElementById("r2").onclick=home;
+}
+home();
+</script>
+</body>
+</html>
