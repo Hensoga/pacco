@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Pacco: examen de manejo de California e inglés</title>
-<meta name="claude:search" content="Aplicación en español para estudiar el examen teórico de licencia de conducir de California (DMV) y practicar inglés hablado. Un avatar 3D amarillo tipo Pac-Man flota, gira al arrastrarlo, parpadea, hace gestos y mueve la boca al hablar; da lecciones por tema, preguntas con explicación, un entrenamiento que repite lo que fallas y simulacros de 36 o 46 preguntas. Diseño oscuro para el teléfono.">
+<meta name="claude:search" content="Aplicación en español para estudiar el examen teórico de licencia de conducir de California (DMV) y practicar inglés hablado. Un avatar 3D tipo robot asistente flota, gira al arrastrarlo, parpadea, hace gestos y mueve la boca al hablar; da lecciones por tema, preguntas con explicación, un entrenamiento que repite lo que fallas y simulacros de 36 o 46 preguntas. Diseño oscuro para el teléfono.">
 <style>
 :root{--bg:#0f1226;--card:#1b1f3b;--card2:#252a52;--tx:#f3f4ff;--mut:#a9aed6;--y:#ffd21f;--ok:#2ecc71;--bad:#ff5c6c;--ac:#6c8cff}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -60,7 +60,7 @@ h2{font-size:19px;margin:8px 0 4px}
 </style>
 
 <div id="app">
-  <div class="top"><button id="hm">🏠 Inicio</button><button id="snd">🔊 Voz: sí</button></div>
+  <div class="top"><button id="hm">🏠 Inicio</button><button id="vz">🎙 Cambiar voz</button><button id="snd">🔊 Voz: sí</button></div>
   <div class="stage" id="stage">
     <div id="av" aria-label="Pacco, tu tutor"></div>
   </div>
@@ -77,10 +77,25 @@ h2{font-size:19px;margin:8px 0 4px}
 const synth=window.speechSynthesis;let voices=[],voiceOn=true;
 function loadVoices(){try{voices=synth.getVoices()||[]}catch(e){}}
 if(synth){loadVoices();synth.onvoiceschanged=loadVoices}
-function pickVoice(lang){
+const MALE=/(jorge|diego|carlos|pablo|juan|miguel|alvaro|álvaro|raul|raúl|enrique|andres|andrés|luis|male|hombre|david|mark|daniel|alex|guy|ryan|aaron|fred|tom|reed|rocko|eddy|james|google uk english male)/i;
+function voiceList(lang){
   const p=(lang||"es").slice(0,2).toLowerCase();
   const l=voices.filter(v=>v.lang&&v.lang.toLowerCase().startsWith(p));
-  return l.find(v=>new RegExp(p+"[-_](us|mx)","i").test(v.lang))||l[0]||null;
+  const rank=v=>(MALE.test(v.name)?0:2)+(new RegExp(p+"[-_](us|mx)","i").test(v.lang)?0:1);
+  return l.slice().sort((a,b)=>rank(a)-rank(b));
+}
+function savedVoice(lang){try{return (JSON.parse(localStorage.getItem("pacco_voice")||"{}"))[(lang||"es").slice(0,2)]||""}catch(e){return ""}}
+function pickVoice(lang){
+  const l=voiceList(lang),n=savedVoice(lang);
+  return (n&&l.find(v=>v.name===n))||l[0]||null;
+}
+function cycleVoice(){
+  const l=voiceList("es");
+  if(!l.length){bubble("Tu teléfono no tiene voces en español instaladas.");return}
+  const cur=pickVoice("es"),i=Math.max(0,l.indexOf(cur)),v=l[(i+1)%l.length];
+  try{const o=JSON.parse(localStorage.getItem("pacco_voice")||"{}");o.es=v.name;localStorage.setItem("pacco_voice",JSON.stringify(o))}catch(e){}
+  document.getElementById("vz").textContent="🎙 Voz "+(((i+1)%l.length)+1)+"/"+l.length;
+  talk("Hola, esta es mi nueva voz. ¿Te gusta así?",1);
 }
 const fix=t=>t.replace(/(\d+)\s*mph/g,"$1 millas por hora").replace(/\bDMV\b/g,"de-eme-uve").replace(/%/g," por ciento");
 let sayId=0;
@@ -89,8 +104,8 @@ function say(text,rate,lang){
     if(!synth||!voiceOn){res();return}
     try{synth.cancel()}catch(e){}
     const id=++sayId,u=new SpeechSynthesisUtterance(lang&&lang.startsWith("en")?text:fix(text));
-    u.lang=lang||"es-US";u.rate=rate||1;u.pitch=1.12;
-    const v=pickVoice(u.lang);if(v){u.voice=v;u.lang=v.lang}
+    u.lang=lang||"es-US";u.rate=rate||1;u.pitch=0.7;
+    const v=pickVoice(u.lang);if(v){u.voice=v;u.lang=v.lang;u.pitch=MALE.test(v.name)?0.9:0.7}
     let done=false;const end=()=>{if(done)return;done=true;if(id===sayId)talking=false;res()};
     u.onstart=()=>{talking=true};u.onboundary=()=>{pulse=1};u.onend=end;u.onerror=end;
     talking=true;
@@ -266,6 +281,7 @@ function home(){
     box={};save();home()};
 }
 document.getElementById("hm").onclick=()=>{started?home():home()};
+document.getElementById("vz").onclick=cycleVoice;
 document.getElementById("snd").onclick=e=>{voiceOn=!voiceOn;e.target.textContent=voiceOn?"🔊 Voz: sí":"🔇 Voz: no";if(!voiceOn)stopSay()};
 
 /* ================= Temas y lecciones ================= */
