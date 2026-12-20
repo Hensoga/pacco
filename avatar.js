@@ -1,5 +1,3 @@
-/* test */
-let a=1;
 /* Pacco 3D: Pac-Man flotante con mandíbulas, ojos que parpadean, cejas y gestos.
    Usa THREE (r128). Variables globales que lee: talking, pulse (las pone say() al hablar). */
 let talking=false,pulse=0;
